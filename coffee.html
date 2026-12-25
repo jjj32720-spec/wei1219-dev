@@ -298,6 +298,7 @@ function ptNow(){return performance.now()}
 function ptTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function ptEvent(type,detail){ptRun.events.push({timeSeconds:Math.round((ptNow()-ptStartedAt)/100)/10,type,detail});ptSave()}
 function ptSave(){try{localStorage.setItem(ptKey,JSON.stringify(ptRun))}catch(e){}ptRender()}
+window.p1219Active=()=>!!(ptActive&&!xgShowing);
 function ptStartStage(n){if(ptActive&&ptActive.n===n)return;if(ptActive)ptCloseStage('離開／未完成');ptActive={n,start:ptNow(),at:Math.round((ptNow()-ptStartedAt)/100)/10};ptEvent('進入關卡',ptNames[n-1]);ptRender()}
 function ptCloseStage(status){if(!ptActive)return;const n=ptActive.n;const duration=Math.round((ptNow()-ptActive.start)/100)/10;const key=['recipe','weigh','grind','station','bloom','spiral'][n-1];ptRun.stages.push({stage:n,name:ptNames[n-1],seconds:duration,score:key?scores[key]:null,status,startedAtSeconds:ptActive.at});ptActive=null;ptEvent('結束關卡',ptNames[n-1]+' / '+status+' / '+duration+'秒')}
 function ptRender(){const el=document.getElementById('ptRows');if(!el)return;el.innerHTML=ptRun.stages.map(r=>'<tr><td>'+r.name+'</td><td>'+ptTime(r.seconds)+'</td><td>'+(r.score??'—')+'</td><td>'+r.status+'</td></tr>').join('')+(ptActive?'<tr><td>'+ptNames[ptActive.n-1]+'</td><td>進行中</td><td>—</td><td>●</td></tr>':'');document.getElementById('ptSummary').textContent='總計 '+ptTime(ptRun.totalSeconds)+' ／ 目標 5:00 · 已記錄 '+ptRun.stages.length+' 段'}
