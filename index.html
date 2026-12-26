@@ -904,12 +904,6 @@ function soccerPack(fromShop=false,keeper=false){
  const overlay=document.createElement('div');overlay.id='soccer-pack-overlay';overlay.className='soccer-pack-overlay';overlay.dataset.returnShop=fromShop?'1':'0';
  overlay.innerHTML=`<div class="v101-stage" role="dialog" aria-modal="true" aria-label="撕開球員卡包"><button class="v101-close" type="button" aria-label="關閉卡包" onclick="soccerClosePack()">✕</button><div class="v101-heading">FC Tommich <span>✦ CARD PACK ✦</span></div><div class="v101-envelope" id="v101-envelope"><div class="v101-shine"></div><div class="v101-seal">⚽</div><div class="v101-pack-name">SUPER STAR<br>COLLECTION</div><div class="v101-pack-bottom">★ ★ ★ ★ ★</div><div class="v101-tear-strip" id="v101-tear"><div class="v101-dashes"></div><span class="v101-pull" id="v101-pull">➜</span></div></div><div class="v101-instruction" id="v101-instruction">👆 在卡包頂端，由左向右滑動撕開</div><div class="v101-result" id="v101-result" hidden></div><div class="v101-count">剩餘球員包：<span id="v101-count">${S.footballPacks}</span></div></div>`;
  overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)soccerClosePack()});document.body.appendChild(overlay);
- if(keeper){
- overlay.querySelector('.v101-pack-name').innerHTML='SECRET<br>COLLECTION';
- overlay.querySelector('.v101-heading span').textContent='✦ SPECIAL PACK ✦';
- overlay.querySelector('.v101-seal').textContent='🧤';
- overlay.querySelector('#v101-envelope').style.background='linear-gradient(140deg,#13213e,#364981 47%,#141a33 50%,#8f6324)';
- }
  const strip=overlay.querySelector('#v101-tear');let startX=null, pointerId=null, completed=false;
  const packChosen=keeper?krtekId:available[Math.floor(Math.random()*available.length)];const packPreload=new Image();packPreload.src=soccerUploadedCardImages[soccerPlayers[packChosen].name]||soccerChibiPortraits[packChosen];packPreload.decode?.().catch(()=>{});
  function reset(){startX=null;pointerId=null;strip.style.setProperty('--tear-progress','0%');strip.classList.remove('v101-dragging')}
@@ -1129,7 +1123,7 @@ function avatar(x,y,jersey,number,active,defender,now,skin='#f2cda8',o,id,gk){
  ctx.translate(0,-19);ctx.rotate(Math.sin(o._ph*.5)*.06*run-(charging?f*.1:0));
  const R=15,im=headImg(id);
  if(im&&im.complete&&im.naturalWidth){ctx.save();if(f<0)ctx.scale(-1,1);
-  ctx.shadowColor='#fff';ctx.shadowBlur=3;const hs=id===5?72:id===0?30:36,hoff=(36-hs)/2,hy=id===5?16-hs:-20+hoff;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.shadowBlur=0;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.restore()
+  ctx.shadowColor='#fff';ctx.shadowBlur=3;const hs=id===0?30:36,hoff=(36-hs)/2,hy=-20+hoff;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.shadowBlur=0;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.restore()
  }else{const L=gk?['#e6b68f','#3a2a22']:NPC_LOOK[((o.kind||0)+(id||0))%4];
   ctx.fillStyle=gk?skin:L[0];ctx.beginPath();ctx.arc(0,0,R-1,0,7);ctx.fill();
   ctx.fillStyle=L[1];ctx.beginPath();ctx.arc(0,-3,R-1,Math.PI,Math.PI*2);ctx.lineTo(R-1,0);ctx.lineTo(-R+1,0);ctx.fill();
@@ -1311,7 +1305,8 @@ function cqUnlock(){
  S.coffeeSecretUnlocked=true;const reward=cqClaim('secret');save();cqNotebook();if(reward)toast(reward);
 }
 
-const PLAYERONE_MIX_FILE='mix.html?v=38';
+const PLAYERONE_MIX_FILE='mix.html?v=310';
+let mixWarmPromise;function warmMixFile(){return mixWarmPromise||(mixWarmPromise=fetch(PLAYERONE_MIX_FILE,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('mix');return r.text()}).catch(e=>{mixWarmPromise=null;throw e}))}
 const PLAYERONE_WALLET_KEY='playerone_reward_wallet_v1';
 function playerOneWallet(){try{const w=JSON.parse(localStorage.getItem(PLAYERONE_WALLET_KEY)||'{}');return {coins:Math.max(0,Number(w.coins)||0),claims:w.claims||{},purchased:Math.max(0,Number(w.purchased)||0)}}catch(e){return {coins:0,claims:{},purchased:0}}}
 function playerOneSaveWallet(w){localStorage.setItem(PLAYERONE_WALLET_KEY,JSON.stringify(w));window.playerOneRefreshBalance?.()}
@@ -1402,7 +1397,7 @@ async function musicOpenMixLab(mode="main"){
  frame('🎛️ MIXING CONSOLE','音樂工作室 · 混音辨識控制台',`<div class="ms-select mix-room-console"><div class="ms-select-head">THE MIX LAB <span></span></div><div class="mix-room-console-caption">🎚️ 聽出混合音軌中的歌曲，完成主線並挑戰進階獎勵。</div><div class="mix-room-embed"><iframe id="player-one-mix-frame" title="音樂工作室混音控制台" allow="autoplay" scrolling="no" src="about:blank"></iframe></div><div class="mix-room-footer">✦ FM Records · MUSIC WORLD</div></div>`);
  musicBackButton('musicMixSelect()','‹ 混音挑戰選單');
  const f=document.getElementById('player-one-mix-frame');
- f.addEventListener('load',()=>{try{const d=f.contentDocument;const style=d.createElement('style');style.textContent='html,body{background:transparent!important;overflow-x:hidden!important}body{margin:0!important}main{max-width:none!important;padding:8px!important}.top,h1,.nav,.footer{display:none!important}';d.head.append(style);f.contentWindow.postMessage({type:'playerOneMixChooseMode',mode},'*');const resize=()=>{if(document.contains(f))f.style.height=Math.max(620,d.body.scrollHeight+24)+'px'};resize();const observer=new ResizeObserver(resize);observer.observe(d.body);f._mixObserver=observer}catch(e){}},{once:true});f.src=PLAYERONE_MIX_FILE+'?mode='+encodeURIComponent(mode);
+ f.addEventListener('load',function onMixLoad(){try{const d=f.contentDocument;if(!d?.getElementById('play'))return;f.removeEventListener('load',onMixLoad);const style=d.createElement('style');style.textContent='html,body{background:transparent!important;overflow-x:hidden!important}body{margin:0!important}main{max-width:none!important;padding:8px!important}.top,h1,.nav,.footer{display:none!important}';d.head.append(style);f.contentWindow.postMessage({type:'playerOneMixChooseMode',mode},'*');const resize=()=>{if(document.contains(f))f.style.height=Math.max(620,d.body.scrollHeight+24)+'px'};resize();const observer=new ResizeObserver(resize);observer.observe(d.body);f._mixObserver=observer}catch(e){}});try{const doc=await warmMixFile();if(document.contains(f))f.srcdoc=doc.replace('let mixMode=new URLSearchParams(location.search).get("mode")==="advanced"?"advanced":"main",ctx','let mixMode='+JSON.stringify(mode)+',ctx')}catch(e){if(document.contains(f))f.src=PLAYERONE_MIX_FILE+'&mode='+encodeURIComponent(mode)};
 
 }
 function musicCloseMixLab(){const f=document.getElementById('player-one-mix-frame');if(f){f._mixObserver?.disconnect();f.src='about:blank'}musicMixSelect()}
@@ -1423,7 +1418,7 @@ function musicKTV(){
  const html=new TextDecoder().decode(bytes);
  iframe.srcdoc=window.upgradeKTV(html);
 }
-function mSecretJukebox(){if(mHas("music:ktv-0")&&mHas("music:ktv-1"))musicKTV();else toast("完成兩首有效演唱後解鎖")};function musicStudio(){window.p38MixBank=window.p38MixBank||fetch("mix-audio.json").then(r=>{if(!r.ok)throw Error("audio");return r.json()}).catch(e=>{window.p38MixBank=null;return null});mSeen("music");cleanup();frame('🎧 FM Records','點選工作室裡的設備，探索屬於你的音樂世界。',`<div class="ms-room"><div class="ms-sign">PRIVATE<br><em>MUSIC STUDIO</em></div><div class="ms-wall"><button class="ms-object ms-vinyl" onclick="musicSongSelect()"><span class="ms-emoji">💿</span><b>黑膠節奏台</b><small>RHYTHM STAGE</small></button><button class="ms-object ms-mixer" onclick="musicMixSelect()"><span class="ms-emoji">🎛️</span><b>混音辨識台</b><small>THE MIX LAB</small></button><button class="ms-object ms-mic" onclick="musicKTV()"><span class="ms-emoji">🎙️</span><b>KTV 錄音室</b><small>VOCAL BOOTH · OPEN</small></button></div><div class="ms-footer">♪ 每一段旋律，都是一段專屬回憶 </div></div>`);musicBackButton('home()','‹ 返回房間')}
+function mSecretJukebox(){if(mHas("music:ktv-0")&&mHas("music:ktv-1"))musicKTV();else toast("完成兩首有效演唱後解鎖")};function musicStudio(){warmMixFile().catch(()=>{});mSeen("music");cleanup();frame('🎧 FM Records','點選工作室裡的設備，探索屬於你的音樂世界。',`<div class="ms-room"><div class="ms-sign">PRIVATE<br><em>MUSIC STUDIO</em></div><div class="ms-wall"><button class="ms-object ms-vinyl" onclick="musicSongSelect()"><span class="ms-emoji">💿</span><b>黑膠節奏台</b><small>RHYTHM STAGE</small></button><button class="ms-object ms-mixer" onclick="musicMixSelect()"><span class="ms-emoji">🎛️</span><b>混音辨識台</b><small>THE MIX LAB</small></button><button class="ms-object ms-mic" onclick="musicKTV()"><span class="ms-emoji">🎙️</span><b>KTV 錄音室</b><small>VOCAL BOOTH · OPEN</small></button></div><div class="ms-footer">♪ 每一段旋律，都是一段專屬回憶 </div></div>`);musicBackButton('home()','‹ 返回房間')}
 function musicBackButton(fn,label){const b=document.querySelector('.v10-back');if(b){b.setAttribute('onclick',fn);b.textContent=label}}
 function musicComing(name){cleanup();frame('🎵 '+name,'這個區域即將開放。',`<div class="ms-placeholder"><div>🎼</div><h3>COMING SOON</h3><p>${name}正在準備中。可以先挑戰黑膠節奏台或混音辨識台。</p><button class="btn" onclick="musicStudio()">← 回音樂工作室</button></div>`);musicBackButton('musicStudio()','‹ 音樂工作室')}
 const musicTrackInfo={toy:['おもちゃのチャチャチャ','村方乃々佳'],guangyin:['光陰副本','林俊傑'],shape:['Shape of You','Ed Sheeran']};
@@ -1448,7 +1443,7 @@ function travel(){
  mSeen("travel");cleanup();soccerNavigationActive=false;
  frame('🧳 阿鼻旅行記','上下滑動換道，輕點跳過行李箱。跑到登機門後，完成入境問答、找不同和時間牆。',`
  <style>#tripFrame{display:block;width:100%;height:clamp(480px,calc(100dvh - 155px),860px);border:none;border-radius:16px;background:#fff6e8}.v10-scene:has(#tripFrame){padding:9px}.v10-scene:has(#tripFrame) h2{font-size:18px;margin:4px 0}#app:has(#tripFrame){padding-bottom:4px}</style>
- <iframe title="阿鼻旅行記" id="tripFrame" src="travel.html?v=38"></iframe>`)
+ <iframe title="阿鼻旅行記" id="tripFrame" src="travel.html?v=310"></iframe>`)
  window.scrollTo(0,0)
  const f=document.getElementById('tripFrame')
  f.onload=()=>f.focus()
@@ -1533,7 +1528,7 @@ function e2Persist(){save()}
 function e2Shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function e2DrawQuestions(n){const e=e2State(),used=new Set(electricMatch?.used||[]),recent=new Set((e.seen||[]).slice(-18));let pool=E2_QUESTIONS.filter(q=>!used.has(q.id));pool.sort((a,b)=>(recent.has(a.id)?1:0)-(recent.has(b.id)?1:0)||Math.random()-.5);return pool.slice(0,n)}
 function e2Header(){const e=e2State();return `<div class="head"><div class="pill">⚡ ELECTRIC WORLD</div><div class="pill">🏷️ ${E2_RANKS[Math.min(e.rank,E2_RANKS.length-1)]}</div><div class="pill">RP ${e.funds}</div></div>`}
-function electric(){mSeen("electric");cleanup();soccerNavigationActive=false;setMusicTheme('electric');frame('⚡ ENGINEERING LAB｜電機實驗室','挑戰實驗室知識王',`<iframe id="playerone-electric-frame" title="電機世界" src="electric.html?v=38" style="display:block;width:100%;height:calc(100dvh - 110px);min-height:480px;border:0;border-radius:16px;background:#f2f0eb"></iframe>`);window.scrollTo(0,0)}
+function electric(){mSeen("electric");cleanup();soccerNavigationActive=false;setMusicTheme('electric');frame('⚡ ENGINEERING LAB｜電機實驗室','挑戰實驗室知識王',`<iframe id="playerone-electric-frame" title="電機世界" src="electric.html?v=310" style="display:block;width:100%;height:calc(100dvh - 110px);min-height:480px;border:0;border-radius:16px;background:#f2f0eb"></iframe>`);window.scrollTo(0,0)}
 window.addEventListener('message',e=>{const f=document.getElementById('playerone-electric-frame');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const x=e.data;if(!x||x.type!=='playerone-electric-progress')return;const cleared=Array.isArray(x.cleared)?[...new Set(x.cleared.filter(i=>Number.isInteger(i)&&i>=0&&i<4))]:[];mElectricProgress({...x,cleared}) });
 function electricLegacy(){e2Stop();cleanup();setMusicTheme('⚡ 電機知識王');const e=e2State();const stageHtml=E2_OPPONENTS.map((op,i)=>{const unlocked=i<=e.unlocked,cleared=e.cleared.includes(i),can=e.funds>=op.fee||op.fee===0;return `<div class="e2-stage ${!unlocked?'locked':''} ${cleared?'cleared':''}"><div class="avatar">${op.icon}</div><div><h3>${i+1}. ${op.name} ${cleared?'✓':''}</h3><p>${op.desc}</p></div><div class="e2-fee">${op.fee?`入場 RP ${op.fee}`:'FREE'}<br><button onclick="electricStartMatch(${i})" ${!unlocked||!can?'disabled':''}>${cleared?'再戰':'挑戰'}</button></div></div>`}).join('');
  app.innerHTML=e2Header()+`<button class="back v10-back" onclick="home()">‹ 房間</button><div class="e2-shell"><section class="e2-hero"><div class="e2-kicker">NTUT · MOTOR CONTROL · KNOWLEDGE KING</div><h1>電機知識王</h1><p>和電腦關主同步作答。答得越快、連得越多，分數與研究經費越高；輸得越多，也會虧得越多。</p><div class="e2-stats"><div class="e2-stat"><b>${e.funds}</b><small>研究經費</small></div><div class="e2-stat"><b>${e.cleared.length}/4</b><small>擊敗關主</small></div><div class="e2-stat"><b>${E2_RANKS[Math.min(e.rank,6)]}</b><small>目前稱號</small></div></div></section><div class="e2-tools"><button onclick="electricRules()">ⓘ 對戰規則</button><button onclick="electricShop()">🧰 道具價目</button></div><div class="e2-map">${stageHtml}</div>${e.cleared.includes(3)?`<div class="center" style="margin-top:15px"><button class="btn" onclick="electricOralStart()">🎓 進入教授口試</button></div>`:''}<p class="e2-note">已解鎖的關卡永久保留。經費不足時，可回前面的已通過關卡完整再戰賺錢；第一關永遠免費。</p></div>`;
@@ -1569,7 +1564,7 @@ function playerOneFinalePrompt(){if(document.querySelector('dialog[open],#soccer
 
 function p37KeeperMerge(){const d=document.createElement('dialog');d.id='p37-keeper';d.style.cssText='width:min(420px,94vw);max-height:95dvh;overflow:auto;border:1px solid #a88c57;border-radius:22px;background:#111321;color:white;text-align:center;padding:12px';const cores=[['⚽','#86a9e8'],['♫','#bfa1e8'],['☕','#d4a576'],['✈','#81c9d4'],['ϟ','#e7c276']];d.innerHTML='<small>5 / 5 CORES</small><div class="p37-orbit">'+cores.map((w,i)=>`<div class="p37-core" style="--c:${w[1]};--x:${Math.sin(i*2*Math.PI/5)*110}px;--y:${-Math.cos(i*2*Math.PI/5)*110}px;--d:${i*.32}s">${w[0]}</div>`).join('')+'<div class="p37-centerlight"></div><div class="keeper-pack38"><span>✦</span><b>GOALKEEPER</b><small>SPECIAL EDITION</small><i>FC TOMMICH</i></div></div><h2>五個世界，成功集結。</h2><p id="p37-status">核心正在集結⋯</p><button class="btn alt" disabled>開啟限定卡包</button>';document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();const b=d.querySelector('button');setTimeout(()=>{if(!d.isConnected)return;d.querySelector('#p37-status').textContent='特殊守門員卡包已解鎖！';b.disabled=false},9700);b.onclick=()=>{d.close();d.remove();if(krtekPending())soccerPack(false,true)}}
 function p37Collection(){return soccerPlayers.map((p,i)=>({i,name:p.name,src:soccerUploadedCardImages[p.name]?new URL(soccerUploadedCardImages[p.name],location.href).href:(soccerChibiPortraits[i]||'')})).filter(p=>p.i!==5&&S.footballOwned?.includes(p.i));}
-function finale(){if(!p1219EndingReady()&&!window.__PLAYER_DEV)return;cleanup();clearInterval(audioTimer);audioTimer=null;if(audioCtx&&window.sceneAudioEnvelopes){for(const env of window.sceneAudioEnvelopes){try{env.gain.setTargetAtTime(.0001,audioCtx.currentTime,.03)}catch(e){}}}app.innerHTML='<iframe id="playerone-finale-frame" title="PROJECT 1219 最終章" allow="autoplay" src="finale.html?v=38" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#0c1019"></iframe>';}
+function finale(){if(!p1219EndingReady()&&!window.__PLAYER_DEV)return;cleanup();clearInterval(audioTimer);audioTimer=null;if(audioCtx&&window.sceneAudioEnvelopes){for(const env of window.sceneAudioEnvelopes){try{env.gain.setTargetAtTime(.0001,audioCtx.currentTime,.03)}catch(e){}}}app.innerHTML='<iframe id="playerone-finale-frame" title="PROJECT 1219 最終章" allow="autoplay" src="finale.html?v=310" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#0c1019"></iframe>';}
 window.addEventListener('message',function(e){const f=document.getElementById('playerone-finale-frame');if(!f||e.source!==f.contentWindow||e.origin!==location.origin||(!p1219EndingReady()&&!window.__PLAYER_DEV))return;if(e.data?.type==='playerone-finale-ace'){ensureFootball();if(!S.footballOwned.includes(5))S.footballOwned.push(5);S.aceUnlocked=true;S.acePackPending=false;S.acePackSeen=true;S.footballPackEverOpened=true;save()}if(e.data?.type==='playerone-finale-end'&&S.footballOwned?.includes(5)){S.aceFinaleSeen=true;save();home();if(audioOn)restartAudio()}});
 
 
@@ -1681,7 +1676,7 @@ function defenseMatchAvatar(ctx,state,x,y,jersey,number,active,defender,now,skin
  ctx.translate(0,-19);ctx.rotate(Math.sin(o._ph*.5)*.06*run-(charging?f*.1:0));
  const R=15,im=defenseFace(id);
  if(im&&im.complete&&im.naturalWidth){ctx.save();if(f<0)ctx.scale(-1,1);
-  ctx.shadowColor='#fff';ctx.shadowBlur=3;const hs=id===5?72:id===0?30:36,hoff=(36-hs)/2,hy=id===5?16-hs:-20+hoff;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.shadowBlur=0;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.restore()
+  ctx.shadowColor='#fff';ctx.shadowBlur=3;const hs=id===0?30:36,hoff=(36-hs)/2,hy=-20+hoff;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.shadowBlur=0;ctx.drawImage(im,-18+hoff,hy,hs,hs);ctx.restore()
  }else{const L=gk?['#e6b68f','#3a2a22']:defenseNPCLOOK[((o.kind||0)+(id||0))%4];
   ctx.fillStyle=gk?skin:L[0];ctx.beginPath();ctx.arc(0,0,R-1,0,7);ctx.fill();
   ctx.fillStyle=L[1];ctx.beginPath();ctx.arc(0,-3,R-1,Math.PI,Math.PI*2);ctx.lineTo(R-1,0);ctx.lineTo(-R+1,0);ctx.fill();
@@ -1987,7 +1982,7 @@ window.playerOneCheckMusic=()=>{if(mKeys('music','main',false).every(k=>mHas(k))
   musicOpenMixLab=function(mode){mixOpen(mode);silence()};
   musicKTV=function(){ktvOpen();silence()};
   function coffeeOpen(){
-    cleanup();document.body.classList.add('v114-coffee-playing');app.innerHTML=`<div class="v114-coffee-play"><iframe id="v111-coffee-frame" title="DAILY BREW" src="coffee.html?v=34" allow="autoplay;fullscreen"></iframe><button class="v114-coffee-back" type="button" onclick="coffee()" aria-label="返回咖啡館">‹</button></div>`;silence()
+    cleanup();document.body.classList.add('v114-coffee-playing');app.innerHTML=`<div class="v114-coffee-play"><iframe id="v111-coffee-frame" title="DAILY BREW" src="coffee.html?v=310" allow="autoplay;fullscreen"></iframe><button class="v114-coffee-back" type="button" onclick="coffee()" aria-label="返回咖啡館">‹</button></div>`;silence()
   }
   window.playerOneCoffeeOpen=coffeeOpen;
   coffee=function(){
