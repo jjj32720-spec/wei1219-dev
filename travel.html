@@ -72,7 +72,7 @@ function home(){
  <strong>${['前往登機門','繼續入境審查','參觀美術館','名畫年代排序','欣賞世界名畫'][n]}　✈</strong></button>
  ${n?'<div class="again">重玩　<button onclick="brief()">跑酷</button> <button onclick="entry(true)">入境</button> '+(n>=2?'<button onclick="gallery()">美術館</button>':'')+(n>=3?' <button onclick="gallery(true,true)">排序</button>':'')+'</div>':''}</section>`)
 }
-function brief(){page(`<article><small>LAST CALL　 /　 GATE 12</small><h2>最後登機廣播！</h2><p>阿鼻在機場一不小心睡著了。醒來時，廣播正催促最後一組旅客前往登機門。</p><p>限時 120 秒，究竟他能不能成功趕上⋯</p><div class="paper"><b>上下滑換道，輕點一下跳躍</b><p>電腦用 ↑ ↓ 換道，按空白鍵跳躍。</p><p>跳過行李箱，換道避開旅客和推車。撞到扣 5 秒，沿路記得撿金幣。</p><p>滑到正確答案那一排，每題 4 秒，人名配對 7 秒。答錯扣 6 秒，答對自動啟用隨機道具。收集至少 30 枚跑道金幣並抵達登機門才算通關。跑道金幣不計入商店餘額。</p></div><button class="go" onclick="countdownStart()">開始遊戲</button><button class="go plain" onclick="home()">返回世界主頁</button></article>`)}
+function brief(){page(`<article><small>LAST CALL　 /　 GATE 12</small><h2>最後登機廣播！</h2><p>阿鼻在機場一不小心睡著了。醒來時，廣播正催促最後一組旅客前往登機門。</p><p>究竟他能不能成功趕上⋯</p><div class="paper"><small>遊戲規則</small><h3>限時 120 秒</h3><b>上下滑換道，輕點一下跳躍</b><p>電腦用 ↑ ↓ 換道，按空白鍵跳躍。</p><p>跳過行李箱，換道避開旅客和推車。撞到扣 5 秒，沿路記得撿金幣。</p><p>滑到正確答案那一排，每題 4 秒，人名配對 7 秒。答錯扣 6 秒，答對自動啟用隨機道具。收集至少 30 枚跑道金幣並抵達登機門才算通關。跑道金幣不計入商店餘額。</p></div><button class="go" onclick="countdownStart()">開始遊戲</button><button class="go plain" onclick="home()">返回世界主頁</button></article>`)}
 
 
 let borderClock=0
@@ -103,7 +103,7 @@ function entry(reset=false){
  <path d="M132 37L123 17Q159 -6 197 17L188 37Z" fill="#1d374f"/><rect x="128" y="28" width="64" height="8" rx="4" fill="#112434"/><circle cx="160" cy="18" r="6" fill="#f7c656"/>
  <path d="M148 46v4m24-4v4m-17 13h10" stroke="#202633" stroke-width="4" stroke-linecap="round"/><path fill="#945639" d="M0 110H320V134H0Z"/><path fill="#cc9060" d="M0 108H320V114H0Z"/>
  <rect x="65" y="68" width="76" height="45" rx="5" fill="#203749"/><rect x="201" y="85" width="89" height="30" rx="4" fill="#213648"/><text x="245" y="105" fill="#f6d58a" text-anchor="middle" font-size="13">OFFICER</text></svg></div>
- <div class="paper"><b>阿鼻一下飛機，就被海關攔了下來。</b><p>海關看了看我們的護照，想查證我們是不是真的一起去過這麼多地方。</p><p>這些年，我們一起走過的地方、鬧過的笑話，你還記得多少？</p><div class="line"></div>共 15 題，每題 60 秒。答錯一次加一格，跳過或超時該題共計兩格。三次答錯換題。連對三題減一格，滿五格遣返。</div>
+ <p>終於抵達了！海關正在查驗阿鼻的護照與過往旅行紀錄。</p><div class="paper"><small>遊戲規則</small><h3>入境查證 · 15 題</h3><p>每題 60 秒，答錯一次增加一格懷疑值；三次答錯換題。</p><p>跳過或超時：該題共計增加兩格。</p><p>連對三題減少一格；懷疑值滿五格即遣返。</p></div>
  <button class="go" onclick="beginPass()">開始入境查證</button></article>`)
 }
 function beginPass(){
